@@ -1,0 +1,39 @@
+# =========================
+# Java / Maven
+# =========================
+target/
+*.class
+
+# Spring Boot
+.spring-boot-devtools.properties
+
+# Build folders
+build/
+
+# =========================
+# IDE
+# =========================
+.vscode/
+.idea/
+
+# =========================
+# Operating System
+# =========================
+.DS_Store
+Thumbs.db
+
+# Logs
+# =========================
+*.log
+
+# Environment
+.env
+.env.*
+
+# Node
+# =========================
+# Frontend
+# =========================
+
+# Temporary files
+*.tmp
