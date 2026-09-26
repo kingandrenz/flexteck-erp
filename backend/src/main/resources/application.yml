@@ -1,20 +1,34 @@
 spring:
-    application:
-        name: flexteck-erp
 
-datasource:
+  application:
+    name: flexteck-erp
+
+
+  datasource:
     url: jdbc:postgresql://localhost:5432/flexteck_erp
     username: flexteck
     password: flexteck
 
 
-jpa:
+  jpa:
     hibernate:
-        ddl-auto: validate
-        show-sql: false
+      ddl-auto: validate
+    show-sql: false
 
 
 server:
-    port: 8080
+  port: 8080
+
+
 management:
-    web: include health
+
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+
+
+logging:
+  level:
+    root: INFO
