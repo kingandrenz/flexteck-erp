@@ -2,7 +2,7 @@ CREATE TABLE tenants (
     id UUID                 NOT NULL,
     name VARCHAR(150)       NOT NULL,
     code VARCHAR(50)        NOT NULL,
-    legal_name VARCHAR(200) NOT NULL,
+    legal_name VARCHAR(200),
     industry VARCHAR(50)    NOT NULL,
     status VARCHAR(50)      NOT NULL,
     base_currency VARCHAR(3)   NOT NULL,

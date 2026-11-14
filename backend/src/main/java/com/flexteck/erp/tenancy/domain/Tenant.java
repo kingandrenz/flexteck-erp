@@ -1,5 +1,6 @@
 package com.flexteck.erp.tenancy.domain;
 
+import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.util.Currency;
 import java.util.Locale;
@@ -42,64 +43,82 @@ public class Tenant extends BaseEntity {
     }
 
     public Tenant(
-            String name, String code, String legalName, Industry industry, TenantStatus status, String baseCurrency,
+            String name, String code, String legalName, Industry industry, String baseCurrency,
             String timezone) {
-        this.name = requireText(name, "name");
-        this.code = NormalizeCode(code);
-        this.legalName = normalizeOptionalText(legalName);
+        this.name = requireText(name, "name", 150);
+        this.code = normalizeCode(code);
+        this.legalName = normalizeOptionalText(legalName, "legalName", 200);
+        if (industry == null) {
+            throw new InvalidTenantException("industry must not be null");
+        }
         this.industry = industry;
         this.status = TenantStatus.ACTIVE;
         this.baseCurrency = normalizeCurrency(baseCurrency);
         this.timezone = validateTimezone(timezone);
     }
 
-    private static Tenant create(String name, String code, String legalName, Industry industry, String baseCurrency,
+    public static Tenant create(String name, String code, String legalName, Industry industry, String baseCurrency,
             String timezone) {
-        return new Tenant(name, code, legalName, industry, TenantStatus.ACTIVE, baseCurrency, timezone);
+        return new Tenant(name, code, legalName, industry, baseCurrency, timezone);
     }
 
-    private static String requireText(String value, String fieldName) {
+    private static String requireText(String value, String fieldName, int maxLength) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(fieldName + " must not be blank");
+            throw new InvalidTenantException(fieldName + " must not be blank");
         }
 
-        return value.trim();
+        String normalized = value.trim();
+
+        if (normalized.length() > maxLength) {
+            throw new InvalidTenantException(fieldName + " must not be longer than " + maxLength + " characters");
+        }
+
+        return normalized;
     }
 
-    private static String normalizeOptionalText(String value) {
+    public static String normalizeOptionalText(String value, String fieldName, int maxLength) {
         if (value == null || value.isBlank()) {
             return null;
         }
-        return value.trim();
+
+        String normalized = value.trim();
+
+        if (normalized.length() > maxLength) {
+            throw new InvalidTenantException(fieldName + " must not be longer than " + maxLength + " characters");
+        }
+        return normalized;
     }
 
-    private static String NormalizeCode(String code) {
-        String normalize = requireText(code, "code")
+    private static String normalizeCode(String code) {
+        String normalize = requireText(code, "code", 50)
                 .toUpperCase(Locale.ROOT);
 
-        if (normalize.length() > 50) {
-            throw new IllegalArgumentException(code + " must not be longer than 50 characters");
-        }
-
-        if (!code.matches("[A-Z0-9_-]+")) {
-            throw new IllegalArgumentException("code  may contain only letters, numbers, underscores and hyphens");
+        if (!normalize.matches("[A-Z0-9_-]+")) {
+            throw new InvalidTenantException("code may contain only letters, numbers, underscores and hyphens");
         }
         return normalize;
     }
 
     private static String normalizeCurrency(String currencyCode) {
-        String normalize = requireText(currencyCode, "baseCurrency")
+        String normalize = requireText(currencyCode, "baseCurrency", 3)
                 .toUpperCase(Locale.ROOT);
 
-        Currency.getInstance(normalize);
-
+        try {
+            Currency.getInstance(normalize);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidTenantException("Invalid currency code: " + normalize, e);
+        }
         return normalize;
     }
 
     private static String validateTimezone(String timezone) {
-        String normalized = requireText(timezone, "timezone");
+        String normalized = requireText(timezone, "timezone", 100);
 
-        ZoneId.of(normalized);
+        try {
+            ZoneId.of(normalized);
+        } catch (DateTimeException e) {
+            throw new InvalidTenantException("Invalid timezone: " + normalized, e);
+        }
         return normalized;
     }
 
