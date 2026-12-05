@@ -1,5 +1,7 @@
 package com.flexteck.erp.tenancy.application;
 
+import com.flexteck.erp.tenancy.contract.TenancyExistence;
+
 import java.util.Locale;
 import java.util.UUID;
 
@@ -13,7 +15,7 @@ import com.flexteck.erp.tenancy.domain.TenantNotFoundException;
 import com.flexteck.erp.tenancy.infrastructure.TenantRepository;
 
 @Service
-public class TenantService {
+public class TenantService implements TenancyExistence {
     private final TenantRepository tenantRepository;
 
     public TenantService(TenantRepository tenantRepository) {
@@ -51,6 +53,12 @@ public class TenantService {
 
         return tenantRepository.findByCodeIgnoreCase(code)
                 .orElseThrow(() -> new TenantNotFoundException(code));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean exists(UUID tenantId) {
+        return tenantRepository.existsById(tenantId);
     }
 
 }
