@@ -2,6 +2,6 @@ package com.flexteck.erp.tenancy.contract;
 
 import java.util.UUID;
 
-public interface TenancyExistence {
+public interface TenantExistence {
     boolean exists(UUID tenantId);
 }

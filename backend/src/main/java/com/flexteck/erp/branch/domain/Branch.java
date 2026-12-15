@@ -36,7 +36,7 @@ public class Branch extends BaseEntity {
     private BranchStatus status;
 
     @Column(name = "address_line_1", length = 200)
-    private String addessLine1;
+    private String addressLine1;
 
     @Column(name = "address_line_2", length = 200)
     private String addressLine2;
@@ -85,7 +85,7 @@ public class Branch extends BaseEntity {
 
         this.status = BranchStatus.ACTIVE;
 
-        this.addessLine1 = optionalText(addressLine1, "addressLine1", 200);
+        this.addressLine1 = optionalText(addressLine1, "addressLine1", 200);
         this.addressLine2 = optionalText(addressLine2, "addressLine2", 200);
         this.city = optionalText(city, "city", 100);
 
@@ -163,7 +163,7 @@ public class Branch extends BaseEntity {
     private static String normalizeCode(String code) {
         String normalized = requireText(code, "code", 150).toUpperCase(Locale.ROOT);
 
-        if (!normalized.matches("[A-z0_-]+")) {
+        if (!normalized.matches("[A-z0-9_-]+")) {
             throw new InvalidBranchException(
                     "code may contain only letters, numbers, underscores and hyphens");
         }
@@ -173,9 +173,9 @@ public class Branch extends BaseEntity {
 
     private static String normalizeCountryCode(String countryCode) {
 
-        String normalized = requireText(countryCode, countryCode, 2);
+        String normalized = requireText(countryCode, countryCode, 2).toUpperCase(Locale.ROOT);
 
-        if (!normalized.matches("[A-z]{2}") || !Arrays.asList(Locale.getISOCountries()).contains(normalized)) {
+        if (!normalized.matches("[A-Z]{2}") || !Arrays.asList(Locale.getISOCountries()).contains(normalized)) {
             throw new InvalidBranchException(
                     "Invalid ISO 3166-1 alpha-2 country code");
         }
@@ -222,8 +222,8 @@ public class Branch extends BaseEntity {
         return status;
     }
 
-    public String getAddessLine1() {
-        return addessLine1;
+    public String getAddressLine1() {
+        return addressLine1;
     }
 
     public String getAddressLine2() {

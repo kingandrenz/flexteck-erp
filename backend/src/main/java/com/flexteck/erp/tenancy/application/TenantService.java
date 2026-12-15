@@ -1,6 +1,6 @@
 package com.flexteck.erp.tenancy.application;
 
-import com.flexteck.erp.tenancy.contract.TenancyExistence;
+import com.flexteck.erp.tenancy.contract.TenantExistence;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -15,7 +15,7 @@ import com.flexteck.erp.tenancy.domain.TenantNotFoundException;
 import com.flexteck.erp.tenancy.infrastructure.TenantRepository;
 
 @Service
-public class TenantService implements TenancyExistence {
+public class TenantService implements TenantExistence {
     private final TenantRepository tenantRepository;
 
     public TenantService(TenantRepository tenantRepository) {
